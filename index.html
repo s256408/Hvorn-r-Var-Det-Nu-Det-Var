@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Hvornår var det?</title>
+<meta name="description" content="Quiz om året 2026. Læg sange, nyheder, kampe og film rigtigt på tidslinjen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b3fd6">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cpath d='M0 6a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v4H0z' fill='%23e2351e'/%3E%3Ctext x='16' y='27' font-size='18' font-weight='900' text-anchor='middle' font-family='sans-serif' fill='%2310173a'%3E?%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1b3fd6;--deep:#122a96;--paper:#fff;--ink:#10173a;--red:#ff4a32;--sky:#c9d6ff;--ok:#0b8a4a;--no:#d3222b}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:var(--blue);color:#fff;font:17px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.num,.big{font-stretch:120%;font-weight:850;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,11vw,52px)}h2{font-size:26px}p{margin:0}
+main{max-width:560px;margin:auto;padding:20px 16px 130px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+button,.btn{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+.go{background:var(--red);color:#fff;background:#e2351e;font-size:19px;min-height:58px;width:100%}
+.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff8}
+.quiet{background:transparent;color:inherit;text-decoration:underline;padding:8px 4px;min-height:44px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
+input{font:inherit;font-size:18px;min-height:52px;width:100%;border:0;border-radius:12px;padding:8px 14px;background:#fff;color:var(--ink)}
+label{font-weight:650;display:grid;gap:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.x{flex:1}
+.soft{color:var(--sky)}.sm{font-size:15px}
+.panel{background:var(--deep);border-radius:16px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+/* Kalenderblad */
+.sheet{background:var(--paper);color:var(--ink);border-radius:6px 6px 14px 14px;overflow:hidden;box-shadow:0 10px 0 -4px #0b1c6b66;text-align:center}
+.sheet .top{background:var(--c,#e2351e);color:var(--ct,#fff);padding:9px 12px 8px;font-weight:750;display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.sheet .in{padding:16px 16px 20px;display:grid;gap:8px}
+.sheet .num{font-size:104px;letter-spacing:-.03em;font-weight:900}
+.sheet .mon{font-size:22px;font-weight:800;color:#c92a15}
+.sheet h2{font-size:23px}
+.sheet .dim{color:#4a5274;font-size:16px}
+.fan{position:relative;height:min(66vw,300px);margin:4px 0 10px}
+.fan .sheet{position:absolute;width:min(46vw,210px);left:50%;top:18px;margin-left:max(-23vw,-105px)}
+.fan .num{font-size:min(23vw,104px)}
+.fan .sheet:nth-child(1){transform:translateX(-52%) rotate(-13deg)}
+.fan .sheet:nth-child(2){transform:translateX(52%) rotate(12deg)}
+.fan .sheet:nth-child(3){transform:translateY(12px) rotate(-2deg);animation:tear 4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes tear{50%{transform:translateY(12px) rotate(3deg)}}
+.lvl{letter-spacing:1px;white-space:nowrap}
+/* Kategorier og valg */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick button{justify-content:flex-start;background:var(--deep);color:#fff;box-shadow:inset 0 0 0 2px #ffffff40}
+.pick button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:none}
+.dot{width:16px;height:16px;border-radius:4px;background:var(--c);flex:none;box-shadow:0 0 0 2px #fff}
+.code{font-size:clamp(64px,22vw,104px);letter-spacing:.06em;text-align:center;font-stretch:110%;font-weight:900;line-height:1}
+/* Tidslinje */
+.tl{display:grid;gap:6px;position:relative;padding-left:0}
+.ev{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;min-height:58px}
+.ev .d{background:var(--c,#10173a);color:var(--ct,#fff);align-self:stretch;display:grid;place-content:center;text-align:center;line-height:1;font-size:14px;font-weight:700}
+.ev .d b{font-size:24px;font-stretch:115%;font-weight:850}
+.ev .t{font-weight:650;font-size:16px;line-height:1.25;padding:8px 0}
+.ev .m{padding-right:14px;font-weight:850;font-size:22px}
+.ev.new{outline:4px solid #ffd23e}
+.gap{width:100%;min-height:44px;background:transparent;color:#fff;border-radius:10px;box-shadow:inset 0 0 0 2px #ffffff55;font-size:16px;padding:6px}
+.gap.on{background:#ffd23e;color:var(--ink);min-height:64px;box-shadow:none;font-size:19px}
+.dock{position:fixed;inset:auto 0 0;background:var(--deep);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock>div{max-width:528px;margin:auto;display:grid;gap:8px}
+/* Svar */
+.verdict{margin:-20px -16px 0;padding:30px 16px 26px;text-align:center;display:grid;gap:6px}
+.verdict .big{font-size:clamp(48px,16vw,76px)}
+.verdict.y{background:var(--ok)}.verdict.n{background:var(--no)}
+.pen{background:#ffd23e;color:var(--ink);border-radius:12px;padding:14px;font-size:21px;font-weight:800;text-align:center}
+/* Spillere hos quizmaster */
+.pl{display:grid;gap:8px}
+.pl div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#ffffff1a;border-radius:10px;padding:6px 6px 6px 14px;min-height:52px}
+.pl b{overflow-wrap:anywhere}
+.tag{border-radius:8px;padding:6px 10px;font-weight:750;font-size:15px;background:#ffffff26;white-space:nowrap}
+.tag.y{background:var(--ok)}.tag.n{background:var(--no)}
+.yn{display:flex;gap:6px}.yn button{min-width:46px;min-height:44px;padding:4px 10px}
+.yn .y[aria-pressed=true]{background:var(--ok);color:#fff}.yn .n[aria-pressed=true]{background:var(--no);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;font-size:15px;padding:6px 12px}.chips button[aria-pressed=true]{background:#ffd23e}
+.rank{display:grid;gap:8px}
+.rank div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;background:var(--deep);border-radius:10px;padding:12px 16px;font-size:19px;font-weight:700}
+.rank .first{background:#ffd23e;color:var(--ink);font-size:24px;padding:18px 16px}
+.clip{display:grid;gap:10px}.clip iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;display:block}.clip audio{width:100%}
+.qr{background:#fff;border-radius:12px;padding:12px;justify-self:center;width:min(64vw,240px)}.qr svg{display:block;width:100%;height:auto}
+.lib .ev{grid-template-columns:58px minmax(0,1fr)}
+.lib .t a{color:#1b3fd6;display:inline-block;padding:8px 0;font-size:15px}
+.lib .ev input{min-height:44px;font-size:16px;background:#eef1fb;margin:0 0 10px}
+ol{margin:0;padding-left:22px;display:grid;gap:8px}
+</style>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js" integrity="sha384-gf4djWDygxMaQPbjYqXMQ5debULwSwvKASjpxbwePfeJXOWp/h4naSWT4LEX5FwM" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA" crossorigin="anonymous"></script>
+<script>
+{
+const CAT={musik:['Musik','#ff5fa2','#10173a'],politik:['Politik','#e2351e','#fff'],fodbold:['Fodbold','#0b8a4a','#fff'],film:['Film','#ffd23e','#10173a'],blandet:['Blandet','#22b8e6','#10173a']};
+const KEYS=Object.keys(CAT);
+// kategori, sværhedsgrad 1-5, dato, titel, spørgsmål, fakta, YouTube-søgning, tip til quizmaster
+const E=[
+['musik',1,'2026-05-16','DARA vinder Eurovision med “Bangaranga”','Hvornår vandt sangen?','Bulgarien vandt i Wien. Danmarks Søren Torpegaard Lund blev nummer 7.','DARA Bangaranga Bulgaria Eurovision 2026 grand final','Spil omkvædet.'],
+['musik',2,'2026-02-08','Bad Bunny giver halvlegsshow til Super Bowl','Hvornår var koncerten?','Seahawks slog Patriots 29-13. Datoen er amerikansk tid.','Bad Bunny Super Bowl LX halftime show 2026','Lad dem kun høre lyden.'],
+['musik',3,'2026-01-09','Bruno Mars udgiver “I Just Might”','Hvornår udkom sangen?','Første single fra albummet The Romantic.','Bruno Mars I Just Might official music video','Start ved omkvædet.'],
+['musik',4,'2026-06-05','Taylor Swift udgiver “I Knew It, I Knew You”','Hvornår udkom sangen?','Sangen er skrevet til Toy Story 5.','Taylor Swift I Knew It, I Knew You Toy Story 5','Spil de første 15 sekunder.'],
+['musik',5,'2026-04-17','Olivia Rodrigo udgiver “drop dead”','Hvornår udkom sangen?','Musikvideoen er optaget på Versailles.','Olivia Rodrigo drop dead official video','Spil introen.'],
+['politik',1,'2026-03-24','Folketingsvalg i Danmark','Hvornår skete det?','Alle tre regeringspartier gik tilbage.','folketingsvalg 2026 valgaften exit poll','Find valgaftenen. Undgå klip med dato i billedet.'],
+['politik',2,'2026-11-03','Midtvejsvalg i USA','Hvornår skete det?','Amerikanerne stemte om Kongressen midt i Trumps periode.','US midterm elections 2026 election night results','Spil en valgaftens-intro.'],
+['politik',3,'2026-01-03','USA pågriber Venezuelas præsident Maduro','Hvornår skete det?','USA slog til i Venezuela og førte Maduro ud af landet.','Maduro captured Venezuela US strike news January 2026','Brug et nyhedsindslag uden dato i billedet.'],
+['politik',4,'2026-06-03','Mette Frederiksen præsenterer firkløverregeringen','Hvornår skete det?','S, SF, Moderaterne og Radikale. Den længste regeringsdannelse i Danmark nogensinde.','ny regering Amalienborg Mette Frederiksen juni 2026','Klip fra Amalienborg.'],
+['politik',5,'2026-06-22','Keir Starmer meddeler sin afgang','Hvornår skete det?','Andy Burnham blev senere ny britisk premierminister.','Keir Starmer resigns speech Downing Street','Spil begyndelsen af talen.'],
+['fodbold',1,'2026-07-19','Spanien vinder VM-finalen','Hvornår blev kampen spillet?','1-0 over Argentina efter forlænget spilletid. Ferran Torres scorede.','Spain Argentina World Cup final 2026 highlights Ferran Torres goal','Spil målet i det 106. minut.'],
+['fodbold',2,'2026-05-30','PSG vinder Champions League-finalen','Hvornår blev kampen spillet?','PSG slog Arsenal 4-3 på straffe i Budapest.','PSG Arsenal Champions League final 2026 penalties','Spil det sidste straffespark.'],
+['fodbold',3,'2026-03-31','Danmark misser VM på straffe mod Tjekkiet','Hvornår blev kampen spillet?','2-2 i Prag og 3-1 til Tjekkiet efter straffe.','Tjekkiet Danmark straffespark VM playoff 2026','Spil straffesparkene. Det gør ondt.'],
+['fodbold',4,'2026-05-10','AGF bliver dansk mester','Hvornår blev guldet sikret?','2-0 på Brøndby Stadion gav det første DM-guld siden 1986.','AGF dansk mester 2026 Brøndby guld jubel','Spil jublen efter slutfløjtet.'],
+['fodbold',5,'2026-10-26','Harry Kane vinder Ballon d’Or','Hvornår var uddelingen?','Showet blev holdt i London for første gang.','Harry Kane wins Ballon d\'Or 2026','Spil øjeblikket, hvor navnet læses op.'],
+['film',1,'2026-12-18','Avengers: Doomsday får premiere','Hvornår var premieren i USA?','Årets største åbningsweekend i USA.','Avengers Doomsday official trailer','Spil traileren uden titelskiltet til sidst.'],
+['film',2,'2026-07-17','The Odyssey får premiere','Hvornår var premieren i USA?','Christopher Nolans film om Odysseus.','The Odyssey official trailer Christopher Nolan','Spil 15 sekunder midt i traileren.'],
+['film',3,'2026-02-13','Wuthering Heights får premiere','Hvornår var premieren i USA?','Med Margot Robbie og Jacob Elordi.','Wuthering Heights 2026 official trailer','Undgå datoskiltet til sidst.'],
+['film',4,'2026-11-20','The Hunger Games: Sunrise on the Reaping får premiere','Hvornår var premieren i USA?','Forhistorien om Haymitch.','Hunger Games Sunrise on the Reaping official trailer','Undgå datoskiltet til sidst.'],
+['film',5,'2026-04-24','Michael får premiere','Hvornår var premieren i USA?','Filmen om Michael Jackson satte åbningsrekord for biografiske film.','Michael 2026 movie official trailer Michael Jackson biopic','Spil en scene med dans.'],
+['blandet',1,'2026-11-19','GTA VI udkommer','Hvornår skete det?','Spillet kom 13 år efter GTA V og solgte for 3,79 mia. dollars på første dag.','GTA VI trailer','Spil traileren.'],
+['blandet',2,'2026-02-06','Vinter-OL åbner i Milano','Hvornår var åbningen?','Legene blev delt mellem Milano og Cortina.','Milano Cortina 2026 opening ceremony highlights','Klip fra åbningsceremonien.'],
+['blandet',3,'2026-08-12','Total solformørkelse over Europa','Hvornår skete det?','Total i blandt andet Spanien og Island, delvis i Danmark.','total solar eclipse August 2026 Spain','Find et klip, hvor det bliver mørkt.'],
+['blandet',4,'2026-04-01','Artemis II sendes mod Månen','Hvornår skete opsendelsen?','Første bemandede månerejse siden 1972. Datoen er amerikansk tid.','Artemis II launch NASA liftoff','Spil nedtællingen.'],
+['blandet',5,'2026-03-23','Dronning Margrethe II’s Bro åbner','Hvornår skete det?','Den afløser den gamle Storstrømsbro.','Dronning Margrethe II\'s Bro åbning Storstrømsbroen 2026','Klip fra indvielsen.']
+].map((a,i)=>({id:i,cat:a[0],lv:a[1],d:a[2],t:a[3],q:a[4],f:a[5],s:a[6],tip:a[7]}));
+// YouTube-id'er pr. kort (nummer 2 er reserve). Sekundet er, hvor klippet starter.
+const YT={1:['A0oTqim_sSI:60','K9EjO0K3Mxc:60'],2:['XO-5cnmC3rw:40'],5:['BJySEV9e7tw:20'],6:['KSxwIClvz7c'],7:['6RxeeJgwr_g','Z5vyMmkejqk'],8:['6yXoHbOXrfM','O6ToX7vlwlY'],9:['ownZZLQ9n2g:10','PsXvx3MCPs0'],10:['e6a6lppWZkQ','k37GHIYMZXQ'],11:['dnIQntq_60A','8P4gj7TzmUA'],12:['e9TZ9_L_dHU','Jna03D0mZ0g'],13:['YgVphbMqiGA','QVZePmBnbRU'],14:['407tY1wz-w0','uKx46OqR1Ck'],15:['4jVs_LB2BHg:20','Ln5k-Yhrap0:20'],16:['Mzw2ttJD2qQ:20','f_bKjZeJBBI:20'],17:['w4DqzjB52aw:20','Ic515uQCvqQ:20'],18:['MPjxijuBuSo:15','VxOCJx05MdU:20'],19:['mbtgEE6rkxw:30','Q4wNS9D33Og:30'],20:['VQRLujxTm3c:15','QdBZY2fkU-0:15'],21:['tv0eThZBLiM:5','I9s2PAAC6m0:5'],22:['p5UhwYyBxSE','CZQGmPv12S0'],23:['PGBoVotHqIE','-KfSnRPBbjc']};
+// Sange, der hentes som 30 sekunders lydprøve fra Deezer: kort-nummer -> [kunstner, titel]
+const DZ={0:['DARA','Bangaranga'],2:['Bruno Mars','I Just Might'],3:['Taylor Swift','I Knew It, I Knew You'],4:['Olivia Rodrigo','drop dead']};
+const START={id:-1,d:'2026-07-01',t:'Startkort: midt på året'};
+const PEN=['Tag en slurk','10 squats','Syng et omkvæd','Dans i 15 sekunder','Tal med accent i én runde','Fortæl en pinlig historie','Hent snacks til alle','Hold en skåltale'];
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],MONL=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',LENS=[5,10,15,25];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const day=e=>+e.d.slice(8),mon=e=>+e.d.slice(5,7)-1;
+const rid=()=>Math.random().toString(36).slice(2,10);
+const col=e=>e.cat?`--c:${CAT[e.cat][1]};--ct:${CAT[e.cat][2]}`:'';
+const lvl=n=>'●'.repeat(n)+'○'.repeat(5-n);
+const store={get(k){try{return JSON.parse(localStorage.getItem('hvd-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('hvd-'+k,JSON.stringify(v))}catch{}}};
+
+/* Koden rummer kategorier, længde og blanding, så alle telefoner får samme kort uden forbindelse */
+const makeCode=(cats,li)=>{const m=KEYS.reduce((a,k,i)=>a|(cats.includes(k)?1<<i:0),0),r=n=>Math.floor(Math.random()*n);return AB[m]+AB[li+4*r(8)]+AB[r(32)]+AB[r(32)]};
+const okCode=c=>/^[A-HJ-NP-Z2-9]{4}$/.test(c)&&c[0]!=='A';
+function deckOf(code){
+  let s=0;for(const c of code)s=Math.imul(s,33)+AB.indexOf(c)+7|0;
+  const rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const m=AB.indexOf(code[0]),cats=KEYS.filter((k,i)=>m>>i&1),by=cats.map(k=>mix(E.filter(e=>e.cat===k))),out=[];
+  for(let lap=0;lap<5;lap++)for(const i of mix(cats.map((_,i)=>i)))out.push(by[i][lap]);
+  return out.slice(0,LENS[AB.indexOf(code[1])%4]);
+}
+const past=(deck,r)=>[START,...deck.slice(0,r)].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id);
+const fits=(deck,r,g)=>{const l=past(deck,r),d=deck[r].d;return Number.isInteger(g)&&g>=0&&g<=l.length&&(g===0||l[g-1].d<=d)&&(g===l.length||d<=l[g].d)};
+
+let S={view:'home',host:null,me:null,setup:{cats:[...KEYS],li:1}},links=store.get('links')||{},room=null,roomState='wait',seen=[];
+const save=()=>store.set('state',S);
+const ytId=u=>{const m=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(u||''),t=/[?&](?:t|start)=(\d+)/.exec(u||'');return m?m[1]+(t?':'+t[1]:''):null};
+let alt={};const clipsOf=e=>{const own=ytId(links[e.id]);return own?[own]:links[e.id]?[]:YT[e.id]||[]};
+function clipHTML(e){
+  const l=clipsOf(e),i=(alt[e.id]||0)%(l.length+(DZ[e.id]&&!links[e.id]?1:0)||1),song=DZ[e.id]&&!links[e.id]&&i===0,v=l[song?0:DZ[e.id]&&!links[e.id]?i-1:i];
+  const more=l.length+(DZ[e.id]&&!links[e.id]?1:0)>1;
+  const [id,t]=v?v.split(':'):[];
+  return`<div class="clip" id="clip">${song?'<audio id="song" controls preload="auto"></audio><p class="sm soft" id="songmsg">Henter lydprøve …</p>':v?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0${t?'&start='+t:''}" title="Klip til kortet" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:''}
+  <div class="row">${more?'<button class="x line" data-a="alt">Prøv et andet klip</button>':''}<a class="btn x ${v||song?'line':''}" href="${esc(url(e))}" target="_blank" rel="noopener">${links[e.id]?'Åbn dit klip':'Søg på YouTube'}</a></div></div>`;
+}
+/* Deezer svarer kun med JSONP, så svaret hentes som et script */
+const songs={};
+function loadSong(e){
+  const a=$('#song');if(!a)return;const show=u=>{const a=$('#song'),m=$('#songmsg');if(!a)return;if(u){a.src=u;m.textContent='30 sekunders lydprøve. Tryk play, når alle er klar.'}else{a.remove();m.textContent='Lydprøven kunne ikke hentes. Brug knappen herunder.'}};
+  if(songs[e.id])return show(songs[e.id]);
+  const [ar,ti]=DZ[e.id],cb='dz'+rid(),s=document.createElement('script'),norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const done=u=>{clearTimeout(tm);delete window[cb];s.remove();if(u)songs[e.id]=u;const h=S.host;if(S.view==='host'&&h&&deckOf(h.code)[h.r]===e)show(u)};
+  const tm=setTimeout(()=>done(null),8000);
+  window[cb]=d=>{const t=(d?.data||[]).find(t=>norm(t.title).startsWith(norm(ti))&&norm(t.artist?.name).includes(norm(ar))&&/^https:\/\//.test(t.preview||''));done(t?.preview)};
+  s.onerror=()=>done(null);s.src='https://api.deezer.com/search?limit=15&output=jsonp&callback='+cb+'&q='+encodeURIComponent(ar+' '+ti);document.head.append(s);
+}
+const url=e=>links[e.id]||'https://www.youtube.com/results?search_query='+encodeURIComponent(e.s);
+
+/* Lyd */
+let ac;const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+const beep=ok=>{try{(ok?[523,659,784]:[220,165]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch{}try{navigator.vibrate?.(ok?60:[120,60,120])}catch{}};
+
+/* Forbindelse: alle deler deres egen tilstand via presence */
+function push(){
+  if(!room)return;const h=S.host,m=S.me;let p={role:null,code:null,hid:null,r:null,ph:null,clue:null,pen:null,rank:null,id:null,n:null,lr:null,g:null,rs:null};
+  if((S.view==='host'||S.view==='list'&&S.back==='host')&&h)p={...p,role:'host',code:h.code,hid:h.hid,r:h.r,ph:h.ph,clue:h.clue,pen:h.pen||'',rank:h.ph==='end'?ranking().slice(0,20):null};
+  else if(S.view==='play'&&m)p={...p,role:'player',code:m.code,id:m.id,n:m.name,lr:m.lock?m.r:-1,g:m.lock?m.g:-1,rs:Array.from({length:25},(_,i)=>m.res[i]===undefined?'-':m.res[i]?1:0).join('')};
+  room.presence(p).catch(()=>{});
+}
+/* Live uden login: beskeder går gennem to gratis, offentlige MQTT-servere. Falder den ene ud, bærer den anden spillet.
+   Hver telefon gemmer sin seneste tilstand hos serveren, så man er opdateret igen, når skærmen har været slukket. */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOT='hvornaar-var-det-2026/';
+const chans=()=>{const h=S.host,m=S.me;return(S.view==='host'||S.view==='list'&&S.back==='host')&&h?h.chans:S.view==='play'&&m?[m.code]:[]};
+const myId=()=>S.view==='play'?S.me?.id:'h'+S.host?.hid;
+function mqttRoom(list,status){
+  const peers=new Map(),subs=new Set();let mine=null,topics=[],handler=()=>{},hid=0;
+  const tell=()=>handler({peers:[...peers.values()].sort((a,b)=>b.t-a.t).map(x=>({presence:x.p}))});
+  const cs=list.map(u=>{
+    const c=mqtt.connect(u,{protocolVersion:5,clean:true,clientId:'hvd_'+rid()+rid(),reconnectPeriod:1500,connectTimeout:8000,keepalive:20});
+    c.on('connect',()=>{for(const s of subs)c.subscribe(s);send(c);status()});
+    c.on('close',status);c.on('error',()=>{});
+    c.on('message',(topic,buf)=>{
+      const x=String(buf);if(!x){if(peers.delete(topic))tell();return}
+      try{const d=JSON.parse(x),old=peers.get(topic);if(!d||typeof d.t!=='number'||!d.p||typeof d.p!=='object'||Math.abs(Date.now()-d.t)>216e5||old&&old.t>=d.t)return;peers.set(topic,d);tell()}catch{}
+    });return c});
+  const send=c=>{if(mine&&c.connected)for(const t of topics)c.publish(t,JSON.stringify(mine),{retain:true,qos:0,properties:{messageExpiryInterval:21600}})};
+  const all=()=>cs.forEach(send);
+  setInterval(()=>{if(mine&&!document.hidden){mine.t=Date.now();all()}},8000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else{if(Date.now()-hid>8000)cs.forEach(c=>{try{c.stream?.destroy()}catch{}});else if(mine){mine.t=Date.now();all()}}});
+  return{connected:()=>cs.some(c=>c.connected),onPeers(h){handler=h},async presence(p){
+    const ch=chans(),want=new Set(ch.map(c=>ROOT+c+'/+')),id=myId(),nt=ch.map(c=>ROOT+c+'/'+id);
+    for(const s of subs)if(!want.has(s)){subs.delete(s);cs.forEach(c=>c.connected&&c.unsubscribe(s));for(const k of peers.keys())if(k.startsWith(s.slice(0,-1)))peers.delete(k)}
+    for(const s of want)if(!subs.has(s)){subs.add(s);cs.forEach(c=>c.connected&&c.subscribe(s))}
+    for(const t of topics)if(!nt.includes(t))cs.forEach(c=>c.connected&&c.publish(t,'',{retain:true}));
+    topics=nt;mine=ch.length?{t:Math.max(Date.now(),(mine?.t||0)+1),p}:null;all();
+  }};
+}
+let slow=false,slowT;
+const waitForHost=()=>{slow=false;clearTimeout(slowT);slowT=setTimeout(()=>{if(S.view==='play'&&S.me&&!S.me.live&&S.me.ph==='lobby'){slow=true;draw()}},12000)};
+function connect(){
+  if(!window.mqtt){roomState='none';slow=true;return patch()}
+  const test=location.hostname==='localhost'&&new URLSearchParams(location.search).get('mqtt');
+  const status=()=>{const on=room?.connected();if(on!==(roomState==='on')){roomState=on?'on':'wait';patch()}};
+  room=mqttRoom(test?test.split(','):BROKERS,()=>setTimeout(status));
+  room.onPeers(c=>{seen=c.peers.map(p=>p.presence);sync()});
+  push();waitForHost();
+}
+function sync(){
+  if(S.view==='host'&&S.host)hostSync();
+  if(S.view==='play'&&S.me)playSync();
+}
+
+/* Quizmaster */
+function hostSync(){
+  const h=S.host,dk=deckOf(h.code);let ch=false;
+  for(const p of seen){
+    if(p.role!=='player'||p.code!==h.code||typeof p.id!=='string'||!/^[a-z0-9]{4,12}$/.test(p.id))continue;
+    const o=h.pl[p.id]??={n:'',res:{}},n=String(p.n||'Spiller').slice(0,20),was=JSON.stringify(o);
+    o.n=n;o.lr=p.lr;o.g=p.g;
+    if(p.lr===h.r&&h.ph==='reveal')o.res[h.r]=fits(dk,h.r,p.g);
+    if(typeof p.rs==='string')[...p.rs].slice(0,h.r).forEach((v,i)=>{if(o.res[i]===undefined&&v!=='-')o.res[i]=v==='1'});
+    if(JSON.stringify(o)!==was)ch=true;
+  }
+  if(ch){save();patch()}
+}
+const pts=o=>Object.values(o.res).filter(Boolean).length;
+const ranking=()=>Object.values(S.host.pl).map(o=>[o.n,pts(o)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'da'));
+function plHTML(){
+  const h=S.host,L=Object.entries(h.pl);
+  if(!L.length)return'<p class="soft">Ingen spillere endnu.</p>';
+  return'<div class="pl" style="display:grid">'+L.map(([id,o])=>{
+    let x='';const v=o.res[h.r];
+    if(h.ph==='lobby')x=o.man?`<button class="quiet sm" data-a="del" data-id="${id}">Fjern</button>`:'<span class="tag y">Er med</span>';
+    else if(o.man)x=`<span class="yn"><button class="y" data-a="mark" data-id="${id}" data-v="1" aria-pressed="${v===true}" aria-label="${esc(o.n)} rigtigt">✓</button><button class="n" data-a="mark" data-id="${id}" data-v="0" aria-pressed="${v===false}" aria-label="${esc(o.n)} forkert">✗</button></span>`;
+    else if(h.ph==='reveal')x=v?'<span class="tag y">Rigtigt</span>':'<span class="tag n">Forkert</span>';
+    else x=o.lr===h.r?'<span class="tag y">Har låst</span>':'<span class="tag">Tænker</span>';
+    return`<div><b>${esc(o.n)}</b><span class="num" style="font-size:20px">${h.ph==='lobby'?'':pts(o)}</span>${x}</div>`}).join('')+'</div>';
+}
+const plPanel=()=>`<div class="panel"><h2>Spillere</h2><div id="pl">${plHTML()}</div><p class="sm soft">Tryk ✓ eller ✗ for spillere, du selv har tilføjet.</p>
+  <form class="row" data-f="add"><input class="x" id="addname" maxlength="20" placeholder="Ny spiller" aria-label="Navn på spiller" autocomplete="off" style="width:auto"><button>Tilføj</button></form></div>`;
+const qr=()=>{try{const q=qrcode(0,'M');q.addData(joinUrl());q.make();return`<div class="qr" role="img" aria-label="QR-kode til spillet">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}catch{return''}};
+function hostView(){
+  const h=S.host,dk=deckOf(h.code),e=dk[h.r];
+  if(h.ph==='lobby')return`<h1>Spillet er klar</h1>
+  <div class="panel"><p class="soft">Spillerne skal bruge denne kode</p><p class="code">${h.code}</p>${qr()}<p style="text-align:center">Scan med kameraet, eller del linket. ${dk.length} kort er blandet.</p><button data-a="share">Del link til spillerne</button></div>
+  <div class="panel"><h2>Spillere</h2><div id="pl">${plHTML()}</div>
+  <p class="sm soft" id="net">${netText()}</p>
+  <form class="row" data-f="add"><input class="x" id="addname" maxlength="20" placeholder="Navn" aria-label="Navn på spiller" autocomplete="off" style="width:auto"><button>Tilføj</button></form></div>
+  <button class="line" data-a="list">Gør klippene klar</button>
+  <button class="quiet" data-a="quit">Luk spillet</button>
+  <div class="dock"><div><button class="go" data-a="start">Start første kort</button></div></div>`;
+  if(h.ph==='end')return`<h1>${winText(ranking())}</h1>${rankHTML(ranking())}
+  <button class="go" data-a="again">Spil igen med nye kort</button><button class="quiet" data-a="quit">Til forsiden</button>`;
+  const rev=h.ph==='reveal';
+  return`<div class="row"><b class="x">Kort ${h.r+1} af ${dk.length}</b><span class="soft">Kode ${h.code}</span></div>
+  ${sheet(e,1)}
+  ${rev?'':`<p>${rev?'':'<b>Kun for dine øjne.</b> '}${esc(e.tip)}</p>
+  ${clipHTML(e)}
+  <button data-a="clue" aria-pressed="${h.clue}">${h.clue?'Skjul titlen for spillerne':'Vis titlen til spillerne'}</button>`}
+  ${rev?plPanel(rev):''}
+  ${rev?`<div class="panel"><h2>Straf til dem, der tog fejl</h2><div class="chips">${PEN.map(p=>`<button data-a="pen" data-v="${esc(p)}" aria-pressed="${h.pen===p}">${p}</button>`).join('')}</div>
+  <form class="row" data-f="pen"><input class="x" id="penalty" maxlength="80" placeholder="Eller skriv din egen" aria-label="Egen straf" autocomplete="off" style="width:auto"><button>Send</button></form>${h.pen?`<p class="pen">${esc(h.pen)}</p>`:''}</div>`:''}
+  ${rev?'':plPanel(rev)}
+  <button class="quiet" data-a="stop">Afslut og find vinderen</button>
+  <div class="dock"><div>${rev?`<button class="go" data-a="next">${h.r+1<dk.length?'Næste kort':'Se vinderen'}</button>`:'<button class="go" data-a="reveal">Afslør svaret</button>'}</div></div>`;
+}
+const netText=()=>roomState==='on'?'Spillerne dukker selv op her. Har én ikke en telefon med, kan du skrive navnet.':roomState==='wait'?'Søger efter forbindelse …':'Ingen forbindelse. Skriv spillernes navne, så kan du tælle point.';
+const winText=r=>!r.length?'Spillet er slut':r.filter(x=>x[1]===r[0][1]).length>1?'Uafgjort i toppen!':esc(r[0][0])+' vinder!';
+const rankHTML=r=>{let last,pos;return'<div class="rank">'+r.map((x,i)=>{if(x[1]!==last){pos=i+1;last=x[1]}return`<div class="${pos===1?'first':''}"><span>${pos}</span><span>${esc(x[0])}</span><span>${+x[1]||0}</span></div>`}).join('')+'</div>'};
+const sheet=(e,full)=>`<article class="sheet" style="${col(e)}"><div class="top"><span>${CAT[e.cat][0]}</span><span class="lvl" aria-label="Sværhedsgrad ${e.lv} af 5">${lvl(e.lv)}</span></div><div class="in">${full?`<div><div class="num">${day(e)}</div><div class="mon">${MONL[mon(e)]}</div></div><h2>${esc(e.t)}</h2><p class="dim">${esc(e.f)}</p>`:`<div class="num">?</div><h2>${esc(S.me.clue?e.t:e.q)}</h2>${S.me.clue?`<p class="dim">${esc(e.q)}</p>`:''}`}</div></article>`;
+
+/* Spiller */
+const fresh=(name,code,id)=>({name,code,id:id||rid(),r:0,ph:'lobby',clue:false,g:null,lock:false,res:{},live:false,hid:null,pen:'',rank:null,solo:false});
+function settle(m){if(m.res[m.r]===undefined&&m.ph!=='lobby')m.res[m.r]=m.lock&&fits(deckOf(m.code),m.r,m.g)}
+function playSync(){
+  let m=S.me;const hs=seen.filter(p=>p.role==='host'&&okCode(String(p.code)));
+  const h=hs.find(p=>p.code===m.code)||(m.hid&&hs.find(p=>p.hid===m.hid));
+  if(!h||!Number.isInteger(h.r)||!['lobby','place','reveal','end'].includes(h.ph))return;
+  if(h.code!==m.code){m=S.me=fresh(m.name,h.code,m.id)}
+  if(h.r<0||h.r>=deckOf(m.code).length)return;
+  const key=()=>[m.r,m.ph,m.clue,m.pen,m.live,m.code,JSON.stringify(m.rank)].join('|'),was=key(),pr=m.r,pp=m.ph;
+  m.live=true;m.solo=false;m.hid=String(h.hid);
+  if(h.r!==m.r){if(pp!=='lobby')settle(m);m.r=h.r;m.g=null;m.lock=false}
+  m.ph=h.ph;m.clue=!!h.clue;m.pen=String(h.pen||'').slice(0,80);
+  m.rank=Array.isArray(h.rank)?h.rank.slice(0,20).filter(Array.isArray).map(x=>[String(x[0]).slice(0,20),+x[1]||0]):null;
+  if(m.ph==='reveal'||m.ph==='end'){settle(m);if(m.ph==='reveal'&&(pp!=='reveal'||pr!==m.r))beep(m.res[m.r])}
+  if(key()!==was||S.dirty){S.dirty=false;save();push();draw(pr!==m.r||pp!==m.ph)}
+}
+const evRow=(e,m,isNew)=>`<div class="ev ${isNew?'new':''}" style="${col(e)}"><div class="d"><b>${day(e)}</b>${MON[mon(e)]}</div><div class="t">${esc(e.t)}</div><div class="m" style="color:${m===true?'var(--ok)':'var(--no)'}">${m===true?'✓':m===false?'✗':''}</div></div>`;
+function lineHTML(m,upto,gaps){
+  const dk=deckOf(m.code),l=past(dk,upto),mark=e=>e.id<0?null:!!m.res[dk.indexOf(e)];
+  const gap=i=>!gaps?'':m.lock?(m.g===i?'<div class="btn gap on">Dit bud</div>':''):`<button class="gap ${m.g===i?'on':''}" data-a="gap" data-g="${i}">${m.g===i?'Her!':i===0?'Før '+day(l[0])+'. '+MON[mon(l[0])]:i===l.length?'Efter '+day(l[i-1])+'. '+MON[mon(l[i-1])]:'Imellem'}</button>`;
+  return'<div class="tl">'+gap(0)+l.map((e,i)=>evRow(e,mark(e),!gaps&&m.ph==='reveal'&&e===dk[m.r])+gap(i+1)).join('')+'</div>';
+}
+function playView(){
+  const m=S.me,dk=deckOf(m.code),e=dk[m.r],sc=Object.values(m.res).filter(Boolean).length;
+  const head=`<div class="row"><b class="x">Kort ${m.r+1} af ${dk.length}</b><span>${esc(m.name)}</span><span class="tag">${sc} point</span></div>`;
+  if(m.ph==='lobby')return`<h1>Hej ${esc(m.name)}</h1><p>${m.live?'Du er med. Spillet starter, når quizmasteren trykker start.':'Du har fået kortene til spil <b>'+m.code+'</b>. '}<span id="wait">${m.live?'':waitText()}</span></p>
+  <div class="fan" aria-hidden="true">${mini('6','februar','#22b8e6','#10173a')}${mini('19','november','#22b8e6','#10173a')}${mini('?','2026','#e2351e','#fff')}</div>
+  <button class="quiet" data-a="quit">Forlad spillet</button>
+  ${m.live||!slow?'':`<div class="dock"><div><button class="go" data-a="solo">Spil uden forbindelse</button></div></div>`}`;
+  if(m.ph==='end'){const r=m.rank;return`<h1>${r&&r.length?winText(r):'Du fik '+sc+' af '+dk.length}</h1>${r&&r.length?rankHTML(r):'<p>Sig dit pointtal til quizmasteren. Den med flest rigtige vinder.</p>'}<h2>Din tidslinje</h2>${lineHTML(m,m.live?Math.min(m.r+1,dk.length):dk.length,false)}<button class="quiet" data-a="quit">Til forsiden</button>`}
+  if(m.ph==='reveal'){const ok=m.res[m.r];return`<div class="verdict ${ok?'y':'n'}" role="status"><p class="big">${ok?'Rigtigt!':'Forkert!'}</p><p>${ok?'Du får 1 point.':'Ingen point. Kortet er lagt rigtigt på din tidslinje.'}${m.live?'':' Vis skærmen til quizmasteren.'}</p></div>
+  ${!ok&&m.pen?`<p class="pen">Din straf: ${esc(m.pen)}</p>`:''}${head}${sheet(e,1)}<h2>Din tidslinje</h2>${lineHTML(m,m.r+1,false)}
+  ${m.live?'<p class="soft">Næste kort kommer, når quizmasteren er klar.</p>':`<div class="dock"><div><button class="go" data-a="mynext">${m.r+1<dk.length?'Næste kort':'Se resultatet'}</button></div></div>`}`}
+  return`${head}${sheet(e,0)}<h2>${m.lock?'Dit bud er låst':'Hvor på året hører den til?'}</h2>${!m.live&&!m.clue?'<button class="line" data-a="myclue">Vis titlen, når klippet er spillet</button>':''}${lineHTML(m,m.r,true)}
+  <div class="dock"><div>${m.lock?(m.live?'<p style="text-align:center"><b>Venter på, at quizmasteren afslører svaret</b></p><button class="quiet" data-a="unlock">Skift mening</button>':'<button class="go" data-a="myreveal">Vis svaret, når quizmasteren siger til</button>'):`<button class="go" data-a="lock" ${m.g===null?'disabled':''}>${m.g===null?'Vælg en plads på tidslinjen':'Lås dit bud'}</button>`}</div></div>`;
+}
+const waitText=()=>roomState==='none'||slow?'Ingen forbindelse til quizmasteren endnu. Tjek koden, eller tryk, når første kort er i gang, og spil uden forbindelse.':'Leder efter quizmasteren …';
+const mini=(n,m,c,t)=>`<div class="sheet" style="--c:${c};--ct:${t}"><div class="top" style="min-height:30px"></div><div class="in"><div class="num">${n}</div><div class="mon">${m}</div></div></div>`;
+
+/* Øvrige skærme */
+const homeView=()=>`<h1>Hvornår var det?</h1><p>Hør sangen, se klippet, og læg begivenheden rigtigt på årets tidslinje.</p>
+<div class="fan" aria-hidden="true">${mini('8','februar','#ff5fa2','#10173a')}${mini('19','juli','#0b8a4a','#fff')}${mini('?','2026','#e2351e','#fff')}</div>
+<button class="go" data-a="join">Deltag i et spil</button><button data-a="setup">Jeg er quizmaster</button>
+${S.host&&S.host.ph!=='end'?`<button class="line" data-a="hback">Fortsæt som quizmaster i ${S.host.code}</button>`:''}${S.me&&S.me.ph!=='end'?`<button class="line" data-a="pback">Fortsæt som ${esc(S.me.name)} i ${esc(S.me.code)}</button>`:''}
+<div class="panel"><h2>Sådan spiller I</h2><ol><li>Quizmasteren afspiller et klip fra sin telefon.</li><li>Alle placerer begivenheden på deres egen tidslinje og låser.</li><li>Svaret afsløres. Rigtigt giver 1 point, forkert giver en straf.</li><li>Kortet lægges altid rigtigt bagefter, så tidslinjen bliver sværere for hvert kort.</li></ol></div>`;
+const setupView=()=>{const s=S.setup;return`<h1>Nyt spil</h1><h2>Kategorier</h2><div class="pick">${KEYS.map(k=>`<button data-a="cat" data-k="${k}" aria-pressed="${s.cats.includes(k)}"><span class="dot" style="--c:${CAT[k][1]}"></span>${CAT[k][0]}</button>`).join('')}</div>
+<h2>Antal kort</h2><div class="pick">${LENS.map((n,i)=>`<button data-a="len" data-i="${i}" aria-pressed="${s.li===i}">${n===25?'Alle 25':n+' kort'}</button>`).join('')}</div>
+<p class="soft">Hver kategori har 5 kort, så du får ${Math.min(LENS[s.li],s.cats.length*5)} kort.</p>
+<button class="line" data-a="list">Se alle 25 begivenheder og svar</button><button class="quiet" data-a="home">Tilbage</button>
+<div class="dock"><div><button class="go" data-a="create" ${s.cats.length?'':'disabled'}>Opret spillet</button></div></div>`};
+const joinView=()=>`<h1>Deltag</h1><form data-f="join" style="display:grid;gap:16px"><label>Dit navn<input id="name" maxlength="20" autocomplete="nickname" value="${esc(store.get('name')||'')}" required></label><label>Kode fra quizmasteren<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(okCode(location.hash.slice(1).toUpperCase())?location.hash.slice(1).toUpperCase():'')}" style="font-size:34px;font-weight:850;letter-spacing:.2em;text-transform:uppercase" required></label><p id="err" role="alert" style="font-weight:700"></p><button class="go">Kom med</button></form><button class="quiet" data-a="home">Tilbage</button>`;
+const listView=()=>`<h1>Alle 25 kort</h1><p>Kun for quizmasteren. Sæt dit eget link ind, hvis du har fundet et godt klip på forhånd. Linket gemmes på denne telefon.</p>
+${KEYS.map(k=>`<h2>${CAT[k][0]}</h2><div class="tl lib">${E.filter(e=>e.cat===k).map(e=>`<div class="ev" style="${col(e)}"><div class="d"><b>${day(e)}</b>${MON[mon(e)]}</div><div class="t" style="padding-right:12px">${esc(e.t)}<br><span class="lvl" aria-label="Sværhedsgrad ${e.lv} af 5">${lvl(e.lv)}</span> <a href="${esc(!links[e.id]&&YT[e.id]?'https://www.youtube.com/watch?v='+YT[e.id][0].split(':')[0]:url(e))}" target="_blank" rel="noopener">Åbn klip</a><input id="l${e.id}" data-l="${e.id}" type="url" placeholder="Dit eget link" aria-label="Eget link til ${esc(e.t)}" value="${esc(links[e.id]||'')}"></div></div>`).join('')}</div>`).join('')}
+<div class="dock"><div><button class="go" data-a="listback">Færdig</button></div></div>`;
+
+const V={home:homeView,setup:setupView,join:joinView,list:listView,host:hostView,play:playView};
+function draw(top){app.innerHTML=(V[S.view]||homeView)();if(S.view==='host'&&S.host.ph==='place')loadSong(deckOf(S.host.code)[S.host.r]);if(top)scrollTo(0,0)}
+function patch(){ // opdaterer kun det, forbindelsen ændrer, så felter ikke mister fokus
+  if(S.view==='host'&&S.host){const p=$('#pl'),n=$('#net');if(p)p.innerHTML=plHTML();if(n)n.textContent=netText()}
+  if(S.view==='play'&&S.me){const w=$('#wait');if(w&&!S.me.live)w.textContent=waitText()}
+}
+const joinUrl=()=>location.href.split('#')[0]+'#'+S.host.code;
+const to=v=>{S.view=v;if(v==='play')waitForHost();save();push();draw(true);sync()};
+const newHost=code=>({code,chans:[...(S.host?.chans||[]).slice(-3),code],hid:S.host?.hid||rid(),r:0,ph:'lobby',clue:false,pen:'',pl:{}});
+const A={
+  home:()=>to('home'),setup:()=>to('setup'),join:()=>to('join'),quit:()=>to('home'),hback:()=>to('host'),
+  pback(){S.dirty=true;to('play')},
+  list(){S.back=S.view;to('list')},listback:()=>to(S.back||'home'),
+  cat(b){const c=S.setup.cats,k=b.dataset.k;S.setup.cats=c.includes(k)?c.filter(x=>x!==k):[...c,k];save();draw()},
+  len(b){S.setup.li=+b.dataset.i;save();draw()},
+  create(){S.host=null;S.host=newHost(makeCode(S.setup.cats,S.setup.li));to('host')},
+  again(){const old=S.host.pl;S.host=newHost(makeCode(S.setup.cats,S.setup.li));for(const[k,o]of Object.entries(old))if(o.man)S.host.pl[k]={n:o.n,res:{},man:true};to('host')},
+  start(){S.host.ph='place';to('host')},
+  clue(b){const c=S.host.clue=!S.host.clue;save();push();b.setAttribute('aria-pressed',c);b.textContent=c?'Skjul titlen for spillerne':'Vis titlen til spillerne'},
+  alt(){const e=deckOf(S.host.code)[S.host.r];alt[e.id]=(alt[e.id]||0)+1;const o=$('#clip');o.outerHTML=clipHTML(e);loadSong(e)},
+  async share(b){const u=joinUrl(),t='Vær med i quizzen. Kode: '+S.host.code;try{if(navigator.share)await navigator.share({title:'Hvornår var det?',text:t,url:u});else{await navigator.clipboard.writeText(u);b.textContent='Linket er kopieret'}}catch{}},
+  reveal(){const h=S.host;h.ph='reveal';h.pen='';const dk=deckOf(h.code);for(const o of Object.values(h.pl))if(!o.man)o.res[h.r]=o.lr===h.r&&fits(dk,h.r,o.g);to('host')},
+  next(){const h=S.host;if(h.r+1<deckOf(h.code).length){h.r++;h.ph='place'}else h.ph='end';h.clue=false;h.pen='';to('host')},
+  stop(){S.host.ph='end';to('host')},
+  pen(b){S.host.pen=S.host.pen===b.dataset.v?'':b.dataset.v;save();push();draw()},
+  del(b){delete S.host.pl[b.dataset.id];save();patch()},
+  mark(b){const o=S.host.pl[b.dataset.id],v=b.dataset.v==='1';if(o.res[S.host.r]===v)delete o.res[S.host.r];else o.res[S.host.r]=v;save();patch()},
+  solo(){const m=S.me;m.solo=true;m.ph='place';to('play')},
+  gap(b){S.me.g=+b.dataset.g;save();draw()},
+  lock(){const m=S.me;if(m.g===null)return;wake();m.lock=true;save();push();draw()},
+  unlock(){S.me.lock=false;save();push();draw()},
+  myclue(){S.me.clue=true;save();draw()},
+  myreveal(){const m=S.me;settle(m);m.ph='reveal';wake();beep(m.res[m.r]);to('play')},
+  mynext(){const m=S.me;if(m.r+1<deckOf(m.code).length){m.r++;m.ph='place';m.g=null;m.lock=false;m.clue=false}else m.ph='end';to('play')}
+};
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b)});
+app.addEventListener('submit',ev=>{
+  ev.preventDefault();const f=ev.target.dataset.f;
+  if(f==='add'){const i=$('#addname'),n=i.value.trim().slice(0,20);if(n){S.host.pl[rid()]={n,res:{},man:true};i.value='';save();patch()}}
+  if(f==='pen'){S.host.pen=$('#penalty').value.trim().slice(0,80);save();push();draw()}
+  if(f==='join'){const n=$('#name').value.trim().slice(0,20),c=$('#code').value.trim().toUpperCase();
+    if(!n)return $('#err').textContent='Skriv dit navn.';
+    if(!okCode(c))return $('#err').textContent='Koden findes ikke. Tjek de 4 tegn hos quizmasteren.';
+    wake();store.set('name',n);if(!(S.me&&S.me.code===c&&S.me.ph!=='end'))S.me=fresh(n,c,S.me?.id);else S.me.name=n;S.dirty=true;to('play')}
+});
+app.addEventListener('change',ev=>{const l=ev.target.dataset.l;if(l===undefined)return;const v=ev.target.value.trim();if(/^https:\/\/\S+$/.test(v))links[l]=v;else{delete links[l];if(v)ev.target.value=''}store.set('links',links);ev.target.closest('.t').querySelector('a').href=url(E[l])});
+
+function start(d){const s=d?.S||store.get('state');if(s&&V[s.view])S={...S,...s};if((S.view==='host'&&!S.host)||(S.view==='play'&&!S.me))S.view='home';
+  const c=location.hash.slice(1).toUpperCase();if(okCode(c)&&!(S.view==='play'&&S.me.code===c)&&!(S.host?.code===c))S.view='join';
+  draw();connect()}
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).toUpperCase();if(okCode(c)&&S.host?.code!==c&&S.me?.code!==c)to('join')});
+start();
+}
+</script>
+</body>
+</html>
