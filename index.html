@@ -86,7 +86,7 @@ label{font-weight:650;display:grid;gap:6px}
 .rank div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;background:var(--deep);border-radius:10px;padding:12px 16px;font-size:19px;font-weight:700}
 .rank .first{background:#ffd23e;color:var(--ink);font-size:24px;padding:18px 16px}
 .clip{display:grid;gap:10px}.lib .tag{display:inline-block;margin-left:6px}
-.frame{height:clamp(200px,52vw,310px);border-radius:12px;overflow:hidden;background:#000}.frame iframe{width:100%;height:100%;border:0;display:block}
+.frame{height:clamp(200px,52vw,310px);border-radius:12px;overflow:hidden;background:#000}#stage{position:absolute;left:-9999px;top:0;width:356px;z-index:1}.frame iframe{width:100%;height:100%;border:0;display:block}
 #tester{position:relative}#tester:has(iframe){position:sticky;top:0;z-index:4}#tester:has(iframe) h2+p{display:none}.clip audio{width:100%}
 .qr{background:#fff;border-radius:12px;padding:12px;justify-self:center;width:min(64vw,240px)}.qr svg{display:block;width:100%;height:auto}
 .lib .ev{grid-template-columns:58px minmax(0,1fr)}
@@ -95,6 +95,7 @@ label{font-weight:650;display:grid;gap:6px}
 ol{margin:0;padding-left:22px;display:grid;gap:8px}
 </style>
 <main id="app"></main>
+<div id="stage" class="frame"><div id="yt0"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js" integrity="sha384-gf4djWDygxMaQPbjYqXMQ5debULwSwvKASjpxbwePfeJXOWp/h4naSWT4LEX5FwM" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA" crossorigin="anonymous"></script>
 <script>
@@ -196,25 +197,60 @@ const hasSong=e=>!!DZ[e.id]&&!links[e.id],noSong={};
 let api;const ytApi=()=>api??=new Promise(ok=>{if(window.YT?.Player)return ok(window.YT);const t=setTimeout(()=>ok(null),8000);window.onYouTubeIframeAPIReady=()=>{clearTimeout(t);ok(window.YT)};const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=()=>{clearTimeout(t);ok(null)};document.head.append(x)});
 function clipHTML(e){
   const song=hasSong(e)&&!noSong[e.id],l=clipsOf(e);
-  return`<div class="clip" id="clip">${song?'<audio id="song" controls preload="auto"></audio><p class="sm soft" id="songmsg">Henter lydprøve …</p>':l.length?'<div class="frame"><div id="yt"></div></div><p class="sm soft" id="ytmsg" role="status"></p>':'<p>Der er ikke et klip, som kan vises her. Søg på YouTube i stedet.</p>'}
+  return`<div class="clip" id="clip">${song?'<div id="songbox"></div><p class="sm soft" id="songmsg" role="status">Henter lydprøve …</p>':l.length?'<div class="frame" id="yt"></div><p class="sm soft" id="ytmsg" role="status"></p>':'<p>Der er ikke et klip, som kan vises her. Søg på YouTube i stedet.</p>'}
   <div class="row">${song?(l.length?'<button class="x line" data-a="video">Brug video i stedet</button>':''):l.length>1?'<button class="x line" data-a="alt">Prøv et andet klip</button>':''}<a class="btn x ${song||l.length?'line':''}" href="${esc(url(e))}" target="_blank" rel="noopener">${links[e.id]?'Åbn dit klip':'Søg på YouTube'}</a></div></div>`;
 }
-async function loadClip(e){
-  if($('#song'))return loadSong(e);
-  const box=$('#yt');if(!box)return;const [id,t]=clipsOf(e)[0].split(':'),Y=await ytApi();
-  if(box!==$('#yt'))return;
-  if(!Y){box.outerHTML=`<iframe src="https://www.youtube.com/embed/${id}?playsinline=1&rel=0&start=${t||0}" title="Klip til kortet" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;return}
-  const frame=box.parentNode;let now=id,played=false;
-  const p=new Y.Player(box,{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,start:+t||0},events:{
-    onStateChange(ev){if(ev.data===1){played=true;tests.ok[now]=1;keep()}},
-    onError(ev){
-      if(!frame.isConnected)return;const m=$('#ytmsg'),own=!!links[e.id];
-      if([2,100,101,150].includes(ev.data)&&!own){tests.bad[now]=1;delete tests.ok[now];if(tests.pick[e.id]===now)delete tests.pick[e.id];keep()}
-      const n=own||ev.data===153?null:clipsOf(e).find(c=>vid(c)!==now);
-      if(!n){m.textContent='Klippet kan ikke vises her. Brug knappen herunder.';return}
-      const[v,s]=n.split(':');now=v;m.textContent='Det klip var spærret, så spillet har fundet et andet. Tryk play.';p.cueVideoById({videoId:v,startSeconds:+s||0});
-    }}});
+/* Der er én afspiller til hele spillet. Den ligger uden for #app og flyttes hen over kortets plads.
+   Telefonen husker, at netop den afspiller har fået lov at spille med lyd, så de næste klip kan starte selv. */
+const stage=$('#stage'),PRESS='Telefonen vil have et tryk først. Tryk play her, så starter de næste klip selv.';
+let yp,cur=null,auto=false,watch;
+const ytSay=t=>{const m=$('#ytmsg');if(m)m.textContent=t};
+const place=()=>{const b=$('#yt');if(!b||!cur){stage.style.cssText='';return}const q=b.getBoundingClientRect();stage.style.cssText=`left:${q.left+scrollX}px;top:${q.top+scrollY}px;width:${q.width}px;height:${q.height}px`};
+new ResizeObserver(place).observe(app);addEventListener('resize',place);
+const player=()=>yp??=(async()=>{
+  const Y=await ytApi();if(!Y){api=yp=undefined;return null}
+  if(!$('#yt0')){stage.innerHTML='<div id="yt0"></div>'}
+  return new Promise(ok=>{
+    const t=setTimeout(()=>{yp=undefined;ok(null)},10000);
+    const p=new Y.Player($('#yt0'),{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{
+      onReady(){clearTimeout(t);ok(p)},
+      onAutoplayBlocked(){if(cur)ytSay(PRESS)},
+      onStateChange(ev){
+        if(ev.data!==1)return;if(!cur){p.pauseVideo();return}
+        clearTimeout(watch);ytSay('');tests.ok[cur.id]=1;keep()},
+      onError(ev){
+        if(!cur)return;let d;try{d=p.getVideoData?.()?.video_id}catch{}if(d&&d!==cur.id)return;
+        clearTimeout(watch);const{e,id}=cur,own=!!links[e.id];
+        if([2,100,101,150].includes(ev.data)&&!own){tests.bad[id]=1;delete tests.ok[id];if(tests.pick[e.id]===id)delete tests.pick[e.id];keep()}
+        const n=own||ev.data===153?null:clipsOf(e).find(c=>vid(c)!==id);
+        if(!n)return ytSay('Klippet kan ikke vises her. Brug knappen herunder.');
+        run(p,n,cur.auto);
+      }}});
+  });
+})();
+function run(p,c,go){
+  const[v,t]=c.split(':'),o={videoId:v,startSeconds:+t||0};cur.id=v;cur.auto=go;clearTimeout(watch);
+  try{if(p.isMuted())p.unMute();p.setVolume(100)}catch{}
+  if(!go){ytSay('Tryk play, når alle er klar.');return p.cueVideoById(o)}
+  ytSay('Starter klippet …');p.loadVideoById(o);
+  watch=setTimeout(()=>{if(cur?.id===v&&![1,3].includes(p.getPlayerState?.()))ytSay(PRESS)},4000);
 }
+function halt(){cur=null;curSong=null;clearTimeout(watch);place();au.pause();yp?.then(p=>{if(!cur)p?.pauseVideo?.()})}
+async function loadClip(e,go){
+  halt();if($('#songbox'))return loadSong(e,go);
+  const box=$('#yt');if(!box)return;const me=cur={e,id:'',auto:go};place();
+  const p=await player();if(me!==cur||box!==$('#yt'))return;
+  const c=clipsOf(e)[0],[id,t]=c.split(':');
+  if(!p){cur=null;place();box.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?playsinline=1&rel=0&autoplay=${go?1:0}&start=${t||0}" title="Klip til kortet" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;return}
+  run(p,c,go);
+}
+/* Samme princip for sange: ét lydelement, som låses op ved det første tryk */
+const au=document.createElement('audio');au.controls=true;au.id='song';au.preload='auto';au.style.width='100%';
+const HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+let curSong=null,open=false;
+const unlock=()=>{if(open)return;au.src=HUSH;au.play().then(()=>open=true,()=>{})};
+const swapSong=(e,go)=>{noSong[e.id]=1;const o=$('#clip');if(o){o.outerHTML=clipHTML(e);loadClip(e,go)}};
+au.addEventListener('error',()=>{const c=curSong;if(!c||!c.u)return;delete songs[c.e.id];if(c.again)swapSong(c.e,c.go);else{loadSong(c.e,c.go);curSong.again=true}});
 /* Test: hvert klip startes uden lyd. Først når det faktisk spiller, tæller det som godkendt. */
 let testing=null;const res={};
 const tagHTML=e=>{const x=res[e.id]||(hasSong(e)?'':clipsOf(e).some(c=>tests.ok[vid(c)])?'ok':'');return x==='run'?'<span class="tag" style="background:#10173a;color:#fff">Tester …</span>':x==='ok'?'<span class="tag y" style="color:#fff">Virker</span>':x==='bad'?'<span class="tag n" style="color:#fff">Intet klip virker</span>':x==='wait'?'<span class="tag" style="background:#ffd23e">Ikke afgjort</span>':''};
@@ -249,11 +285,14 @@ async function testAll(){
 }
 /* Deezer svarer kun med JSONP, så svaret hentes som et script */
 const songs={};
-function loadSong(e){
-  const a=$('#song');if(!a)return;const show=u=>{const a=$('#song'),m=$('#songmsg');if(!a)return;if(u){a.src=u;m.textContent='30 sekunders lydprøve. Tryk play, når alle er klar.'}else{noSong[e.id]=1;const o=$('#clip');if(o){o.outerHTML=clipHTML(e);loadClip(e)}}};
-  if(songs[e.id])return show(songs[e.id]);
+function loadSong(e,go){
+  const box=$('#songbox');if(!box)return;box.append(au);const me=curSong={e,go,u:null};
+  const show=u=>{if(curSong!==me)return;if(!u)return swapSong(e,go);
+    const say=t=>{const m=$('#songmsg');if(m)m.textContent=t};me.u=u;au.src=u;
+    if(go)au.play().then(()=>{open=true;say('30 sekunders lydprøve spiller.')},x=>{if(x.name==='NotAllowedError')say(PRESS)});else say('30 sekunders lydprøve. Tryk play, når alle er klar.')};
+  const old=songs[e.id];if(old&&Date.now()-old.t<6e5)return show(old.u); // links fra Deezer udløber
   const [ar,ti]=DZ[e.id],cb='dz'+rid(),s=document.createElement('script'),norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const done=u=>{clearTimeout(tm);delete window[cb];s.remove();if(u)songs[e.id]=u;const h=S.host;if(S.view==='host'&&h&&deckOf(h.code)[h.r]===e)show(u)};
+  const done=u=>{clearTimeout(tm);delete window[cb];s.remove();if(u)songs[e.id]={u,t:Date.now()};show(u)};
   const tm=setTimeout(()=>done(null),8000);
   window[cb]=d=>{const t=(d?.data||[]).find(t=>norm(t.title).startsWith(norm(ti))&&norm(t.artist?.name).includes(norm(ar))&&/^https:\/\//.test(t.preview||''));done(t?.preview)};
   s.onerror=()=>done(null);s.src='https://api.deezer.com/search?limit=15&output=jsonp&callback='+cb+'&q='+encodeURIComponent(ar+' '+ti);document.head.append(s);
@@ -418,7 +457,7 @@ const homeView=()=>`<h1>Hvornår var det?</h1><p>Hør sangen, se klippet, og læ
 <div class="fan" aria-hidden="true">${mini('8','februar','#ff5fa2','#10173a')}${mini('19','juli','#0b8a4a','#fff')}${mini('?','2026','#e2351e','#fff')}</div>
 <button class="go" data-a="join">Deltag i et spil</button><button data-a="setup">Jeg er quizmaster</button>
 ${S.host&&S.host.ph!=='end'?`<button class="line" data-a="hback">Fortsæt som quizmaster i ${S.host.code}</button>`:''}${S.me&&S.me.ph!=='end'?`<button class="line" data-a="pback">Fortsæt som ${esc(S.me.name)} i ${esc(S.me.code)}</button>`:''}
-<div class="panel"><h2>Sådan spiller I</h2><ol><li>Quizmasteren afspiller et klip fra sin telefon.</li><li>Alle placerer begivenheden på deres egen tidslinje og låser.</li><li>Svaret afsløres. Rigtigt giver 1 point, forkert giver en straf.</li><li>Kortet lægges altid rigtigt bagefter, så tidslinjen bliver sværere for hvert kort.</li></ol></div>`;
+<div class="panel"><h2>Sådan spiller I</h2><ol><li>Klippet starter på quizmasterens telefon.</li><li>Alle placerer begivenheden på deres egen tidslinje og låser.</li><li>Svaret afsløres. Rigtigt giver 1 point, forkert giver en straf.</li><li>Kortet lægges altid rigtigt bagefter, så tidslinjen bliver sværere for hvert kort.</li></ol></div>`;
 const setupView=()=>{const s=S.setup;return`<h1>Nyt spil</h1><h2>Kategorier</h2><div class="pick">${KEYS.map(k=>`<button data-a="cat" data-k="${k}" aria-pressed="${s.cats.includes(k)}"><span class="dot" style="--c:${CAT[k][1]}"></span>${CAT[k][0]}</button>`).join('')}</div>
 <h2>Antal kort</h2><div class="pick">${LENS.map((n,i)=>`<button data-a="len" data-i="${i}" aria-pressed="${s.li===i}">${n===25?'Alle 25':n+' kort'}</button>`).join('')}</div>
 <p class="soft">Hver kategori har 5 kort, så du får ${Math.min(LENS[s.li],s.cats.length*5)} kort.</p>
@@ -431,7 +470,8 @@ ${KEYS.map(k=>`<h2>${CAT[k][0]}</h2><div class="tl lib">${E.filter(e=>e.cat===k)
 <div class="dock"><div><button class="go" data-a="listback">Færdig</button></div></div>`;
 
 const V={home:homeView,setup:setupView,join:joinView,list:listView,host:hostView,play:playView};
-function draw(top){app.innerHTML=(V[S.view]||homeView)();if(S.view==='host'&&S.host.ph==='place')loadClip(deckOf(S.host.code)[S.host.r]);if(top)scrollTo(0,0)}
+function draw(top){app.innerHTML=(V[S.view]||homeView)();if(top)scrollTo(0,0);
+  const go=auto;auto=false;if(S.view==='host'){player();if(S.host.ph==='place')return loadClip(deckOf(S.host.code)[S.host.r],go)}halt()}
 function patch(){ // opdaterer kun det, forbindelsen ændrer, så felter ikke mister fokus
   if(S.view==='host'&&S.host){const p=$('#pl'),n=$('#net');if(p)p.innerHTML=plHTML();if(n)n.textContent=netText()}
   if(S.view==='play'&&S.me){const w=$('#wait');if(w&&!S.me.live)w.textContent=waitText()}
@@ -447,14 +487,14 @@ const A={
   len(b){S.setup.li=+b.dataset.i;save();draw()},
   create(){S.host=null;S.host=newHost(makeCode(S.setup.cats,S.setup.li));to('host')},
   again(){const old=S.host.pl;S.host=newHost(makeCode(S.setup.cats,S.setup.li));for(const[k,o]of Object.entries(old))if(o.man)S.host.pl[k]={n:o.n,res:{},man:true};to('host')},
-  start(){S.host.ph='place';to('host')},
+  start(){unlock();auto=true;S.host.ph='place';to('host')},
   clue(b){const c=S.host.clue=!S.host.clue;save();push();b.setAttribute('aria-pressed',c);b.textContent=c?'Skjul titlen for spillerne':'Vis titlen til spillerne'},
-  alt(){const e=deckOf(S.host.code)[S.host.r],raw=(YT[e.id]||[]).filter(c=>!tests.bad[vid(c)]),i=raw.indexOf(clipsOf(e)[0]);tests.pick[e.id]=vid(raw[(i+1)%raw.length]);keep();$('#clip').outerHTML=clipHTML(e);loadClip(e)},
-  video(){const e=deckOf(S.host.code)[S.host.r];noSong[e.id]=1;$('#clip').outerHTML=clipHTML(e);loadClip(e)},
+  alt(){const e=deckOf(S.host.code)[S.host.r],raw=(YT[e.id]||[]).filter(c=>!tests.bad[vid(c)]),i=raw.indexOf(clipsOf(e)[0]);tests.pick[e.id]=vid(raw[(i+1)%raw.length]);keep();$('#clip').outerHTML=clipHTML(e);loadClip(e,true)},
+  video(){const e=deckOf(S.host.code)[S.host.r];noSong[e.id]=1;$('#clip').outerHTML=clipHTML(e);loadClip(e,true)},
   test(){testAll()},
   async share(b){const u=joinUrl(),t='Vær med i quizzen. Kode: '+S.host.code;try{if(navigator.share)await navigator.share({title:'Hvornår var det?',text:t,url:u});else{await navigator.clipboard.writeText(u);b.textContent='Linket er kopieret'}}catch{}},
   reveal(){const h=S.host;h.ph='reveal';h.pen='';const dk=deckOf(h.code);for(const o of Object.values(h.pl))if(!o.man)o.res[h.r]=o.lr===h.r&&fits(dk,h.r,o.g);to('host')},
-  next(){const h=S.host;if(h.r+1<deckOf(h.code).length){h.r++;h.ph='place'}else h.ph='end';h.clue=false;h.pen='';to('host')},
+  next(){unlock();auto=true;const h=S.host;if(h.r+1<deckOf(h.code).length){h.r++;h.ph='place'}else h.ph='end';h.clue=false;h.pen='';to('host')},
   stop(){S.host.ph='end';to('host')},
   pen(b){S.host.pen=S.host.pen===b.dataset.v?'':b.dataset.v;save();push();draw()},
   del(b){delete S.host.pl[b.dataset.id];save();patch()},
